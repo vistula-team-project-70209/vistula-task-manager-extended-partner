@@ -1,0 +1,6 @@
+{
+  "supabaseUrl": "https://vtrjojkbselwnwlszszf.supabase.co",
+  "supabasePublishableKey": "sb_publishable_514oKnF2hcIInISSwjM9fQ_jb2tOQJO",
+  "tasksTable": "tasks",
+  "categoriesTable": "categories"
+}
