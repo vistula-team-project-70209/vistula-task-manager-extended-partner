@@ -102,15 +102,16 @@ Content-Type: application/json
 
 ## Team Collaboration – Pull Requests
 
-- **Partner Name:** `PARTNER_NAME`
-- **Partner Student ID:** `PARTNER_STUDENT_ID`
-- **Partner Repository:** `https://github.com/PARTNER_USERNAME/vistula-task-manager-extended`
+- **Partner Name:** Mustafa Asim Bal
+- **Partner Student ID:** `70209`
+- **Partner's Extended Repository:** Pending confirmation
 
-### Merged Pull Requests
-1. **Partner's Pull Request into this repository (adds `statistics.html`):**
-   - Link: `https://github.com/vistula-team-project-78453/vistula-task-manager-extended/pull/1`
-2. **My Pull Request into partner's repository (adds `statistics.html` with Student ID `78453`):**
-   - Link: `https://github.com/PARTNER_USERNAME/vistula-task-manager-extended/pull/1`
+| Pull request | Contribution | Merged PR link |
+| --- | --- | --- |
+| Mustafa Asim Bal → this repository | Add `statistics.html` with Student ID `70209` | Pending confirmation |
+| Fortune Chibueze Opara → partner's repository | Add `statistics.html` with Student ID `78453` | Pending confirmation |
+
+The statistics page reads live Supabase data using the receiving repository's `config.json`. It shows total, completed, and incomplete tasks, completion percentage, and task counts per category. **Refresh Statistics** reloads the data.
 
 ---
 
@@ -124,6 +125,6 @@ vistula-task-manager-extended/
 ├── config.json       # Public Supabase configuration (replace placeholders)
 ├── info.json         # Application metadata (studentId, applicationName, version)
 ├── database.sql      # PostgreSQL schema, foreign keys, RLS policies, seed data
-├── statistics.html   # Dynamic task statistics page (added via Partner PR)
+├── statistics.html   # Expected once the partner's statistics PR is merged
 └── README.md         # Project documentation, schema, API examples, and PR links
 ```
