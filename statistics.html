@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Statistics</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app-container">
+    <header>
+        <h1>Task Statistics</h1>
+        <p>Contributor: Mustafa Asim Bal</p>
+        <p>Student ID: 70209</p>
+        <a href="index.html">Back to Task Manager</a>
+    </header>
+
+    <section>
+        <h2>Task Summary</h2>
+
+        <p>Total Tasks: <strong id="total">-</strong></p>
+        <p>Completed Tasks: <strong id="completed">-</strong></p>
+        <p>Incomplete Tasks: <strong id="incomplete">-</strong></p>
+        <p>Completion Percentage: <strong id="percentage">-</strong></p>
+
+        <h2>Tasks per Category</h2>
+        <ul id="categoryStats"></ul>
+
+        <button id="refresh" type="button">
+            Refresh Statistics
+        </button>
+
+        <p id="status" role="status"></p>
+    </section>
+</main>
+
+<script>
+async function fetchData(config, table, columns) {
+    const rows = [];
+    const limit = 500;
+
+    while (true) {
+        const url = new URL(
+            config.supabaseUrl.replace(/\/+$/, "") +
+            "/rest/v1/" + table
+        );
+
+        url.searchParams.set("select", columns);
+        url.searchParams.set("order", "id.asc");
+        url.searchParams.set("limit", limit);
+        url.searchParams.set("offset", rows.length);
+
+        const headers = {
+            apikey: config.supabasePublishableKey
+        };
+
+        if (config.supabasePublishableKey.startsWith("eyJ")) {
+            headers.Authorization =
+                "Bearer " + config.supabasePublishableKey;
+        }
+
+        const response = await fetch(url, {
+            headers,
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load " + table);
+        }
+
+        const page = await response.json();
+
+        if (page.length === 0) {
+            return rows;
+        }
+
+        rows.push(...page);
+    }
+}
+
+async function loadStatistics() {
+    const status = document.getElementById("status");
+    const refresh = document.getElementById("refresh");
+
+    refresh.disabled = true;
+    status.textContent = "Loading statistics...";
+
+    try {
+        const configResponse = await fetch("config.json", {
+            cache: "no-store"
+        });
+
+        if (!configResponse.ok) {
+            throw new Error("Unable to load config.json");
+        }
+
+        const config = await configResponse.json();
+
+        const [tasks, categories] = await Promise.all([
+            fetchData(
+                config,
+                config.tasksTable,
+                "id,completed,category_id"
+            ),
+            fetchData(
+                config,
+                config.categoriesTable,
+                "id,name"
+            )
+        ]);
+
+        const total = tasks.length;
+
+        const completed = tasks.filter(
+            task => task.completed === true
+        ).length;
+
+        const incomplete = total - completed;
+
+        const percentage = total === 0
+            ? 0
+            : (completed / total) * 100;
+
+        document.getElementById("total").textContent = total;
+
+        document.getElementById("completed").textContent =
+            completed;
+
+        document.getElementById("incomplete").textContent =
+            incomplete;
+
+        document.getElementById("percentage").textContent =
+            percentage.toFixed(1) + "%";
+
+        const categoryStats =
+            document.getElementById("categoryStats");
+
+        categoryStats.replaceChildren();
+
+        categories.forEach(category => {
+            const count = tasks.filter(
+                task => task.category_id === category.id
+            ).length;
+
+            const item = document.createElement("li");
+
+            item.textContent = category.name + ": " + count;
+
+            categoryStats.appendChild(item);
+        });
+
+        status.textContent = "Statistics updated successfully.";
+
+    } catch (error) {
+        status.textContent = "Error: " + error.message;
+    } finally {
+        refresh.disabled = false;
+    }
+}
+
+document.getElementById("refresh")
+    .addEventListener("click", loadStatistics);
+
+loadStatistics();
+</script>
+</body>
+</html>
